@@ -5,10 +5,10 @@ const BLN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Ok
 const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const LINI = ['Group', 'Agribusiness', 'Pulp & Paper', 'Property', 'Financial', 'Technology', 'Energy & Infrastructure', 'Belum dikategorikan'];
 const AB = { 'Group': 'Group', 'Agribusiness': 'Agri', 'Pulp & Paper': 'P&P', 'Property': 'Properti', 'Financial': 'Finansial', 'Technology': 'Tekno', 'Energy & Infrastructure': 'Energi', 'Belum dikategorikan': 'Belum' };
-const SAL = ['Media Online', 'Threads', 'X', 'Facebook'];
+const SAL = ['Media Online', 'Threads', 'X', 'Facebook', 'Instagram', 'TikTok'];
 const PAL = dash.colors && dash.colors.length ? dash.colors : ['var(--color-fg)'];
 const col = (i) => PAL[((i % PAL.length) + PAL.length) % PAL.length];
-const SC = { 'Media Online': col(0), 'Threads': col(1), 'X': col(2), 'Facebook': col(3) };
+const SC = { 'Media Online': col(0), 'Threads': col(1), 'X': col(2), 'Facebook': col(3), 'Instagram': col(4), 'TikTok': col(5) };
 const lc = (l) => col(Math.max(0, LINI.indexOf(l)));
 const SENT = [['Negatif', 'var(--color-bad)'], ['Netral atau promosi', 'var(--cds-chart-muted, var(--color-fg-muted))'], ['Positif', 'var(--color-ok)'], ['Tidak relevan', 'var(--color-warn)']];
 const sent = (r) => r.status !== 'Dibuang' ? SENT[0][0] : r.sentimen === 'Netral' ? SENT[1][0] : r.sentimen === 'Positif' ? SENT[2][0] : SENT[3][0];
@@ -34,6 +34,7 @@ const keys = () => ring().filter((r) => r.mode === S.mode).map((r) => r.key);
 const R = () => ring().find((r) => r.pid === S.mode + '_' + S.key);
 const all = () => ent().data.filter((r) => KEY[S.mode](r.lap) === S.key);
 const neg = () => all().filter((r) => r.status !== 'Dibuang');
+const known = (r) => !!r.sumber && !/tidak tercatat/i.test(r.sumber);
 const hit = (r, no) => { no = no || {}; return (no.lini || !S.f.lini || r.lini === S.f.lini) && (no.kluster || !S.f.kluster || r.kluster === S.f.kluster) && (no.saluran || !S.f.saluran || r.saluran === S.f.saluran) && (!S.f.q || (r.judul + ' ' + r.sumber + ' ' + r.isu + ' ' + r.kluster).toLowerCase().includes(S.f.q)); };
 const ts = (r) => r.jam ? Date.UTC(+r.tgl.slice(0, 4), +r.tgl.slice(5, 7) - 1, +r.tgl.slice(8, 10), +r.jam.slice(0, 2), +r.jam.slice(3, 5)) : null;
 const waktu = (r) => +r.tgl.slice(8, 10) + ' ' + BLN3[+r.tgl.slice(5, 7) - 1] + (r.jam ? ' · ' + r.jam : '');
@@ -171,7 +172,7 @@ dash.draw('isu', (el) => {
 });
 dash.draw('sumber', (el) => {
   if (!ready(el)) return;
-  const g = d3.groups(neg().filter((r) => hit(r)), (r) => r.sumber).sort((a, b) => b[1].length - a[1].length).slice(0, 7);
+  const g = d3.groups(neg().filter((r) => hit(r) && known(r)), (r) => r.sumber).sort((a, b) => b[1].length - a[1].length).slice(0, 7);
   if (!g.length) return note(el, NONE);
   el.replaceChildren(...g.map(([n, v]) => rowBtn(n, v[0].saluran + ' · ' + v[0].kluster, v.length, v.length / g[0][1].length, () => cari(n), SC[v[0].saluran])));
 });

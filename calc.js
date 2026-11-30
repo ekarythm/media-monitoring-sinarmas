@@ -1,7 +1,7 @@
 dash.calc('semua', {
   inputs: ['entries', 'riwayat'],
   title: 'Seluruh konten terpantau',
-  description: 'Gabungan data harian terbaru dengan riwayat alert 5 Oktober sampai 11 November 2026.',
+  description: 'Gabungan data harian terbaru dengan riwayat alert 5 Oktober sampai 27 November 2026.',
   fn: (entries, riwayat) => [...riwayat, ...entries],
 });
 dash.calc('catatan', {
@@ -43,7 +43,7 @@ dash.calc('ringkasan', {
           sosial: negatif.filter((r) => r.kanal === 'Media Sosial').length,
           entri: semua.length, dibuang: semua.length - negatif.length,
           neg_pct: semua.length ? Math.round(negatif.length / semua.length * 100) : 0,
-          sumber_n: new Set(negatif.map((r) => r.sumber)).size,
+          sumber_n: new Set(negatif.filter((r) => r.sumber && !/tidak tercatat/i.test(r.sumber)).map((r) => r.sumber)).size,
           hari: new Set(semua.map((r) => r.lap)).size,
           lini_n: li.length,
           kluster_top: kl.length ? kl[0][0] : '—', kluster_top_n: kl.length ? kl[0][1] : 0,

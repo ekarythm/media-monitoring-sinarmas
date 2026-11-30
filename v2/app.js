@@ -11,8 +11,8 @@ const MODE_NAME = { D: 'Harian', W: 'Mingguan', M: 'Bulanan', Y: 'Tahunan' };
 const LINI = ['Group', 'Agribusiness', 'Pulp & Paper', 'Property', 'Financial', 'Technology', 'Energy & Infrastructure', 'Belum dikategorikan'];
 const LV = { 'Group': '--l-group', 'Agribusiness': '--l-agri', 'Pulp & Paper': '--l-pp', 'Property': '--l-prop', 'Financial': '--l-fin', 'Technology': '--l-tech', 'Energy & Infrastructure': '--l-energy', 'Belum dikategorikan': '--l-none' };
 const AB = { 'Group': 'Group', 'Agribusiness': 'Agri', 'Pulp & Paper': 'P&P', 'Property': 'Properti', 'Financial': 'Finansial', 'Technology': 'Tekno', 'Energy & Infrastructure': 'Energi', 'Belum dikategorikan': 'Belum' };
-const SAL = ['Media Online', 'Threads', 'X', 'Facebook'];
-const SV = { 'Media Online': '--ch-online', 'Threads': '--ch-threads', 'X': '--ch-x', 'Facebook': '--ch-fb' };
+const SAL = ['Media Online', 'Threads', 'X', 'Facebook', 'Instagram', 'TikTok'];
+const SV = { 'Media Online': '--ch-online', 'Threads': '--ch-threads', 'X': '--ch-x', 'Facebook': '--ch-fb', 'Instagram': '--ch-ig', 'TikTok': '--ch-tt' };
 const SC = (s) => 'var(' + (SV[s] || '--fg-subtle') + ')';
 const LC = (l) => 'var(' + (LV[l] || '--l-none') + ')';
 const SENT = [['Negatif', 'var(--neg)'], ['Netral atau promosi', 'var(--neu)'], ['Positif', 'var(--pos)'], ['Tidak relevan', 'var(--irr)']];
@@ -60,6 +60,7 @@ const keys = () => modeRows().map((r) => r.key);
 const R = () => ring().find((r) => r.pid === S.mode + '_' + S.key);
 const all = () => ent().data.filter((r) => KEY[S.mode](r.lap) === S.key);
 const neg = () => all().filter((r) => r.status !== 'Dibuang');
+const known = (r) => !!r.sumber && !/tidak tercatat/i.test(r.sumber);
 const hit = (r, no) => { no = no || {}; return (no.lini || !S.f.lini || r.lini === S.f.lini) && (no.kluster || !S.f.kluster || r.kluster === S.f.kluster) && (no.saluran || !S.f.saluran || r.saluran === S.f.saluran) && (!S.f.q || (r.judul + ' ' + r.sumber + ' ' + r.isu + ' ' + r.kluster + ' ' + r.lini).toLowerCase().includes(S.f.q)); };
 const ts = (r) => r.jam ? Date.UTC(+r.tgl.slice(0, 4), +r.tgl.slice(5, 7) - 1, +r.tgl.slice(8, 10), +r.jam.slice(0, 2), +r.jam.slice(3, 5)) : null;
 const when = (r) => ts(r) ?? date(r.tgl).getTime();
@@ -144,8 +145,8 @@ dash.draw('chips', (el) => {
 });
 dash.draw('facts', (el) => {
   const r = R(); if (!r || !ready()) { el.replaceChildren(); return; }
-  const rows = neg(), top = (f) => d3.rollups(rows, (v) => v.length, (x) => x[f]).sort((a, b) => b[1] - a[1])[0];
-  const src = top('sumber'), ch = top('saluran');
+  const rows = neg(), top = (f, rs) => d3.rollups(rs || rows, (v) => v.length, (x) => x[f]).sort((a, b) => b[1] - a[1])[0];
+  const src = top('sumber', rows.filter(known)), ch = top('saluran');
   const peak = [...modeRows()].sort((a, b) => b.total - a.total)[0];
   const fact = (dt, dd, n) => h('div', { class: 'fact' }, h('dt', null, dt), h('dd', null, dd, n != null ? h('span', { class: 'num' }, ' · ' + nf(n)) : null));
   el.replaceChildren(
@@ -292,7 +293,7 @@ dash.draw('kanal', (el) => {
 });
 dash.draw('sumber', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
-  const g = d3.groups(neg().filter((r) => hit(r)), (r) => r.sumber).sort((a, b) => b[1].length - a[1].length).slice(0, 7);
+  const g = d3.groups(neg().filter((r) => hit(r) && known(r)), (r) => r.sumber).sort((a, b) => b[1].length - a[1].length).slice(0, 7);
   if (!g.length) return empty(el, NONE);
   el.replaceChildren(h('div', { class: 'rows' }, g.map(([n, v]) => rowBtn({ name: n, v: v.length, share: v.length / g[0][1].length, sub: v[0].saluran + ' · ' + v[0].kluster, color: SC(v[0].saluran), dot: SC(v[0].saluran), fn: () => cari(n) }))));
 });

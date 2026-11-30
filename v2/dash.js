@@ -44,7 +44,7 @@
   }
 
   window.dash = {
-    colors: ['var(--ch-online)', 'var(--ch-threads)', 'var(--ch-x)', 'var(--ch-fb)'],
+    colors: ['var(--ch-online)', 'var(--ch-threads)', 'var(--ch-x)', 'var(--ch-fb)', 'var(--ch-ig)', 'var(--ch-tt)'],
     data(id) { return store[id] || { status: 'missing', data: [] }; },
     calc(id, spec) { calcs[id] = spec; store[id] = { status: 'loading', data: [] }; },
     draw(name, fn) { if (typeof fn === 'function') draws[name] = fn; else runDraw(name); },
