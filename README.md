@@ -4,7 +4,8 @@ Dashboard pemantauan konten negatif terkait Sinar Mas Group di media online dan 
 
 ## Isi folder
 
-- `index.html`, `style.css`, `app.js`, `calc.js`, `dash.js`: halaman dashboard.
+- `v2/`: halaman dashboard. `index.html` di root hanya mengalihkan ke `v2/`.
+- `calc.js`: perhitungan ringkasan per periode, dipakai oleh `v2/`.
 - `vendor/d3.min.js`: pustaka grafik D3 v7.
 - `data/entries.json`: konten hari pemantauan terbaru.
 - `data/riwayat.json`: konten hari-hari sebelumnya.
