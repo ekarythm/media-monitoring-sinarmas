@@ -9,13 +9,10 @@ const BLN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Ok
 const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const MODE_NAME = { D: 'Harian', W: 'Mingguan', M: 'Bulanan', Y: 'Tahunan' };
 const LINI = ['Group', 'Agribusiness', 'Pulp & Paper', 'Property', 'Financial', 'Technology', 'Energy & Infrastructure', 'Belum dikategorikan'];
-const LV = { 'Group': '--l-group', 'Agribusiness': '--l-agri', 'Pulp & Paper': '--l-pp', 'Property': '--l-prop', 'Financial': '--l-fin', 'Technology': '--l-tech', 'Energy & Infrastructure': '--l-energy', 'Belum dikategorikan': '--l-none' };
 const AB = { 'Group': 'Group', 'Agribusiness': 'Agri', 'Pulp & Paper': 'P&P', 'Property': 'Properti', 'Financial': 'Finansial', 'Technology': 'Tekno', 'Energy & Infrastructure': 'Energi', 'Belum dikategorikan': 'Belum' };
 const SAL = ['Media Online', 'Threads', 'X', 'Facebook', 'Instagram', 'TikTok'];
-const SV = { 'Media Online': '--ch-online', 'Threads': '--ch-threads', 'X': '--ch-x', 'Facebook': '--ch-fb', 'Instagram': '--ch-ig', 'TikTok': '--ch-tt' };
-const SC = (s) => 'var(' + (SV[s] || '--fg-subtle') + ')';
-const LC = (l) => 'var(' + (LV[l] || '--l-none') + ')';
-const SENT = [['Negatif', 'var(--neg)'], ['Netral atau promosi', 'var(--neu)'], ['Positif', 'var(--pos)'], ['Tidak relevan', 'var(--irr)']];
+// Satu rona: merah untuk yang disorot, abu-abu untuk konteks. Identitas selalu dibawa label teks.
+const SENT = [['Negatif', 'var(--fill)'], ['Netral atau promosi', 'var(--g1)'], ['Positif', 'var(--ink)'], ['Tidak relevan', 'var(--g2)']];
 const sentOf = (r) => r.status !== 'Dibuang' ? SENT[0][0] : r.sentimen === 'Netral' ? SENT[1][0] : r.sentimen === 'Positif' ? SENT[2][0] : SENT[3][0];
 const STOP = new Set('yang dari untuk dengan pada dalam tidak akan juga atau karena oleh sebagai bisa saat sudah lebih telah kami kita saya mereka para serta hingga agar jadi kalau tapi bukan sampai masih baru lagi bagi atas soal usai hari kata yakni https http banget udah nggak tetap sama buat kalo lalu maka antara seperti tersebut terkait kepada namun secara setelah belum harus dapat hanya adalah bahwa kembali tahun ini itu dan ada akibat jelang tanpa lewat masuk makin semakin sebut disebut diduga unggahan threads rincian tercatat menyebut'.split(' '));
 const PER = 20;
@@ -31,7 +28,7 @@ if (P.get('l')) S.f.lini = P.get('l');
 if (P.get('i')) S.f.kluster = P.get('i');
 if (P.get('q')) { S.qRaw = P.get('q'); S.f.q = S.qRaw.trim().toLowerCase(); }
 const wantKey = P.get('k');
-let keyApplied = false, revealed = false;
+let keyApplied = false;
 
 /* ---------- Pembantu ---------- */
 const date = (s) => new Date(s + 'T00:00:00Z');
@@ -50,8 +47,8 @@ const h = (tag, attrs, ...kids) => {
 };
 const NS = 'http://www.w3.org/2000/svg';
 const icon = (id, cls) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'ic' + (cls ? ' ' + cls : '')); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#i-' + id); s.append(u); return s; };
-const empty = (el, t, ic) => el.replaceChildren(h('div', { class: 'empty' }, icon(ic || 'search'), h('span', null, t)));
-const note = (t) => h('p', { class: 'note' }, icon('info'), h('span', null, t));
+const empty = (el, t) => el.replaceChildren(h('p', { class: 'empty' }, t));
+const note = (t) => h('p', { class: 'note' }, t);
 
 const ent = () => dash.data('semua');
 const ring = () => { const d = dash.data('ringkasan'); return d.status === 'ok' && Array.isArray(d.data) ? d.data : []; };
@@ -92,7 +89,6 @@ const sync = () => {
   const i = ks.indexOf(S.key), any = !!(S.f.lini || S.f.kluster || S.f.saluran || S.f.q);
   document.documentElement.classList.toggle('is-loading', !ok);
   $$('.loaderr').forEach((x) => { x.hidden = !['semua', 'catatan', 'ringkasan'].some((n) => dash.data(n).status === 'error'); });
-  if (ok && !revealed) { revealed = true; $$('.card').forEach((c, j) => c.style.setProperty('--i', Math.min(j, 14))); app.classList.add('reveal'); }
   $$('.seg-b[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
   $$('.view-b').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
   $$('.cloud-b').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cloud === S.cloud)));
@@ -104,8 +100,19 @@ const sync = () => {
   if (ok) writeURL();
 };
 const NAMES = ['periode', 'top-sub', 'updated', 'pills', 'chips', 's-label', 's-total', 's-hari', 's-kluster', 's-pct', 's-lini', 'facts', 'kpi-entri', 'kpi-total', 'kpi-pct', 'kpi-eng', 'kpi-views', 'tren', 'sentimen', 'lini', 'isu', 'kanal', 'sumber', 'jangkauan', 'kata', 'matriks', 'sorotan', 'brief-tgl', 'brief-a', 'brief-r', 'feed-count', 'feed', 'pager'];
-const redraw = (names) => { T.hide(); sync(); (names || NAMES).forEach((n) => dash.draw(n)); };
-const filtersChanged = () => { S.page = 0; redraw(); };
+const paint = (names) => {
+  // Elemen digambar ulang, jadi fokus papan ketik dikembalikan ke tombol yang sama.
+  const a = document.activeElement, box = a && a !== document.body && a.closest('[data-draw]'), id = (b) => b.dataset.fk || b.getAttribute('aria-label') || b.textContent;
+  const key = box && a.tagName !== 'SELECT' ? [box.dataset.draw, id(a)] : null;
+  sync(); (names || NAMES).forEach((n) => dash.draw(n));
+  if (key && !a.isConnected) { const t = $$('[data-draw="' + key[0] + '"] :is(button, tr[tabindex], g[tabindex])').find((b) => id(b) === key[1]); if (t) t.focus({ preventScroll: true }); }
+};
+const redraw = (names, now) => {
+  T.hide();
+  if (now || reduce || document.hidden || !document.startViewTransition) return paint(names);
+  const v = document.startViewTransition(() => paint(names)); [v.ready, v.finished].forEach((p) => p.catch(() => {}));
+};
+const filtersChanged = (now) => { S.page = 0; redraw(null, now); };
 const setMode = (m, key) => { keyApplied = true; const cur = ready() ? all().map((r) => r.lap).sort().pop() : null; S.mode = m; S.key = key || (cur ? KEY[m](cur) : null); S.page = 0; redraw(); };
 const tog = (k, v) => { S.f[k] = S.f[k] === v ? null : v; filtersChanged(); };
 const cari = (q) => { S.qRaw = q; S.f.q = q.trim().toLowerCase(); filtersChanged(); };
@@ -132,8 +139,8 @@ dash.draw('periode', (sel) => {
 dash.draw('pills', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
   const base = neg().filter((r) => hit(r, { saluran: 1 })), c = d3.rollup(base, (v) => v.length, (r) => r.saluran);
-  const mk = (val, label, n, col) => h('button', { type: 'button', class: 'pill', 'data-sal': val, 'aria-pressed': String((val || null) === S.f.saluran) }, col ? h('span', { class: 'dot', style: 'background:' + col }) : null, label, h('span', { class: 'cnt' }, nf(n)));
-  el.replaceChildren(mk('', 'Semua', base.length), ...SAL.filter((s) => c.get(s) || S.f.saluran === s).map((s) => mk(s, s === 'Media Online' ? 'Media online' : s, c.get(s) || 0, SC(s))));
+  const mk = (val, label, n) => h('button', { type: 'button', class: 'pill', 'data-fk': 'sal-' + val, 'data-sal': val, 'aria-pressed': String((val || null) === S.f.saluran) }, label, h('span', { class: 'cnt' }, nf(n)));
+  el.replaceChildren(mk('', 'Semua', base.length), ...SAL.filter((s) => c.get(s) || S.f.saluran === s).map((s) => mk(s, s === 'Media Online' ? 'Media online' : s, c.get(s) || 0)));
 });
 dash.draw('chips', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
@@ -202,25 +209,25 @@ const trendBins = (base, rows) => {
 dash.draw('tren', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
   const base = neg(), rows = base.filter((r) => hit(r, { saluran: 1 }));
-  if (!base.length) return empty(el, 'Tidak ada konten negatif pada periode ini.', 'inbox');
+  if (!base.length) return empty(el, 'Tidak ada konten negatif pada periode ini.');
   const { bins, kf } = trendBins(base, rows);
   const tanpaJam = S.mode === 'D' ? rows.filter((r) => kf(r) == null).length : 0;
   const used = SAL.filter((s, i) => bins.some((b) => b.p[i]));
   if (S.mode === 'D' && !bins.some((b) => b.n)) {
-    return el.replaceChildren(h('div', { class: 'empty' }, icon('info'), h('span', null, 'Jam unggah tidak tercatat untuk ' + nf(rows.length) + ' konten pada hari ini, sehingga sebaran per jam tidak dapat digambar.'), h('button', { type: 'button', class: 'btn', onclick: () => setMode('W') }, 'Lihat tren mingguan')));
+    return el.replaceChildren(h('div', { class: 'empty' }, h('span', null, 'Jam unggah tidak tercatat untuk ' + nf(rows.length) + ' konten pada hari ini, sehingga sebaran per jam tidak dapat digambar.'), h('button', { type: 'button', class: 'btn', onclick: () => setMode('W') }, 'Lihat tren mingguan')));
   }
   if (S.view === 'table') {
     const vis = S.mode === 'D' || S.mode === 'Y' ? bins.filter((b) => b.n) : bins.filter((b) => b.n || b.has);
-    el.replaceChildren(h('div', { class: 'table-wrap', style: 'margin-top:0;border-top:0' }, h('table', { class: 'table', style: 'min-width:520px' },
+    el.replaceChildren(h('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Tabel tren' }, h('table', { class: 'table', style: 'min-width:480px' },
       h('caption', { class: 'sr-only' }, 'Jumlah konten negatif per ' + (S.mode === 'D' ? 'jam' : S.mode === 'Y' ? 'bulan' : 'hari')),
       h('thead', null, h('tr', null, h('th', { scope: 'col' }, S.mode === 'D' ? 'Jam' : S.mode === 'Y' ? 'Bulan' : 'Tanggal'), used.map((s) => h('th', { scope: 'col', class: 'r' }, s)), h('th', { scope: 'col', class: 'r' }, 'Total'))),
       h('tbody', null, vis.length ? vis.map((b) => h('tr', { style: 'cursor:default' }, h('td', null, b.full || b.lab), used.map((s) => h('td', { class: 'r num' }, nf(b.p[SAL.indexOf(s)]))), h('td', { class: 'r num' }, h('b', null, nf(b.n))))) : h('tr', null, h('td', { colspan: used.length + 2 }, NONE))))));
     if (tanpaJam) el.append(note(nf(tanpaJam) + ' konten tanpa jam unggah tidak masuk tabel ini.'));
     return;
   }
-  const w = Math.max(280, el.clientWidth), H = 290, m = { t: 22, r: 6, b: 28, l: 34 };
+  const w = Math.max(280, el.clientWidth), H = w < 520 ? 250 : 320, m = { t: 24, r: 0, b: 28, l: 34 };
   el.replaceChildren();
-  const x = d3.scaleBand(bins.map((b) => b.k), [m.l, w - m.r]).padding(S.mode === 'D' ? 0.22 : 0.28);
+  const x = d3.scaleBand(bins.map((b) => b.k), [m.l, w - m.r]).padding(0.18);
   const y = d3.scaleLinear([0, d3.max(bins, (b) => b.n) || 1], [H - m.b, m.t]).nice(4);
   const peak = bins.reduce((a, b) => (b.n > a.n ? b : a), bins[0]);
   const svg = d3.select(el).append('svg').attr('width', w).attr('height', H).attr('role', 'img')
@@ -236,48 +243,42 @@ dash.draw('tren', (el) => {
     .on('focus', function (ev, b) { T.at(this, tipLines(b)); }).on('blur', T.hide)
     .on('click', (ev, b) => { if (b.has) setMode(b.go, b.k); })
     .on('keydown', (ev, b) => { if ((ev.key === 'Enter' || ev.key === ' ') && b.has) { ev.preventDefault(); setMode(b.go, b.k); } });
-  g.append('rect').attr('class', 'bar-bg').attr('x', (b) => x(b.k) - x.step() * x.paddingInner() / 2).attr('width', x.step()).attr('y', m.t - 8).attr('height', H - m.b - m.t + 8).attr('rx', 6);
+  g.append('rect').attr('class', 'bar-bg').attr('x', (b) => x(b.k) - x.step() * x.paddingInner() / 2).attr('width', x.step()).attr('y', m.t - 8).attr('height', H - m.b - m.t + 8);
+  const fi = SAL.indexOf(S.f.saluran);
   g.each(function (b) {
-    let acc = 0; const gg = d3.select(this);
-    SAL.forEach((s, i) => { const v = b.p[i]; if (!v) return; gg.append('rect').attr('x', x(b.k)).attr('width', x.bandwidth()).attr('y', y(acc + v)).attr('height', Math.max(1, y(acc) - y(acc + v) - (acc ? 1.5 : 0))).attr('rx', Math.min(3, x.bandwidth() / 3)).attr('class', S.f.saluran && S.f.saluran !== s ? 'dim' : null).style('fill', SC(s)); acc += v; });
+    let acc = 0; const gg = d3.select(this), hi = fi < 0 ? b.n : b.p[fi];
+    [[hi, 'm-fill'], [b.n - hi, 'm-rest']].forEach(([v, cls]) => { if (!v) return; gg.append('rect').attr('x', x(b.k)).attr('width', x.bandwidth()).attr('y', y(acc + v)).attr('height', Math.max(0, y(acc) - y(acc + v) - (acc ? 2 : 0))).attr('class', cls); acc += v; });
   });
   if (x.bandwidth() >= 16) g.filter((b) => b.n > 0).append('text').attr('class', 'lab').attr('x', (b) => x(b.k) + x.bandwidth() / 2).attr('y', (b) => y(b.n) - 6).attr('text-anchor', 'middle').text((b) => nf(b.n));
   svg.append('g').selectAll('text').data(bins.filter((b, i) => i % every === 0)).join('text').attr('x', (b) => x(b.k) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').text((b) => b.lab);
-  el.append(h('div', { class: 'legend', role: 'group', 'aria-label': 'Saring menurut jenis sumber' }, used.map((s) => h('button', { type: 'button', class: 'leg-b', 'aria-pressed': String(S.f.saluran === s), onclick: () => tog('saluran', s) }, h('i', { style: 'background:' + SC(s) }), s))));
+  if (fi >= 0) el.prepend(h('div', { class: 'key' }, [['--fill', S.f.saluran], ['--g2', 'Kanal lain']].map(([c, t]) => h('span', null, h('i', { style: 'background:var(' + c + ')' }), t))));
   if (tanpaJam) el.append(note(nf(tanpaJam) + ' konten tanpa jam unggah tidak tergambar di grafik ini.'));
 });
 
-/* ---------- Donat sentimen ---------- */
+/* ---------- Sentimen ---------- */
 dash.draw('sentimen', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
   const rows = all().filter((r) => hit(r)); if (!rows.length) return empty(el, NONE);
   const c = d3.rollup(rows, (v) => v.length, sentOf), parts = SENT.map(([n, k]) => ({ name: n, v: c.get(n) || 0, c: k })), total = rows.length;
-  const size = Math.min(180, Math.max(140, el.clientWidth - 20)), r = size / 2;
-  el.replaceChildren(); const wrap = h('div', { class: 'donut' }); el.append(wrap);
-  const svg = d3.select(wrap).append('svg').attr('width', size).attr('height', size).attr('role', 'img').attr('aria-label', 'Sentimen: ' + parts.map((p) => p.name + ' ' + pct(p.v, total)).join(', '));
-  const g = svg.append('g').attr('transform', 'translate(' + r + ',' + r + ')'), arc = d3.arc().innerRadius(r * 0.66).outerRadius(r - 1).cornerRadius(3).padAngle(0.012);
-  g.selectAll('path').data(d3.pie().sort(null).value((p) => p.v)(parts.filter((p) => p.v > 0))).join('path').attr('d', arc).attr('class', 'arc').style('fill', (d) => d.data.c)
-    .on('pointermove', (ev, d) => T.show(ev, [d.data.name, nf(d.data.v) + ' konten', pct(d.data.v, total) + ' dari temuan'])).on('pointerleave', T.hide);
-  g.append('text').attr('class', 'big').attr('text-anchor', 'middle').attr('y', 6).text(nf(total));
-  g.append('text').attr('text-anchor', 'middle').attr('y', 26).text('temuan');
-  wrap.append(h('div', { class: 'leg' }, parts.map((p) => h('div', { class: 'leg-r' }, h('i', { class: 'sw', style: 'background:' + p.c }), h('span', { class: 'leg-n' }, p.name), h('b', null, nf(p.v)), h('span', { class: 'p' }, pct(p.v, total))))));
+  el.replaceChildren(
+    h('div', { class: 'strip', 'aria-hidden': 'true' }, parts.filter((p) => p.v).map((p) => h('span', { style: 'flex:' + p.v + ' 1 0;background:' + p.c, onpointermove: (ev) => T.show(ev, [p.name, nf(p.v) + ' konten', pct(p.v, total) + ' dari temuan']), onpointerleave: T.hide }))),
+    ...parts.map((p) => h('div', { class: 'leg-r' }, h('i', { class: 'sw', style: 'background:' + p.c }), h('span', { class: 'leg-n' }, p.name), h('b', null, nf(p.v)), h('span', { class: 'p' }, pct(p.v, total)))));
   if (rows.every((r) => r.status !== 'Dibuang')) el.append(note('Pada periode ini hanya konten negatif yang tercatat, sehingga porsi negatif selalu 100%.'));
 });
 
 /* ---------- Baris peringkat ---------- */
-const rowBtn = ({ name, sub, v, share, fn, color, on, pctText, dot }) => h('button', { type: 'button', class: 'row', 'aria-pressed': on == null ? null : String(on), onclick: fn },
-  h('span', { class: 'row-n' }, dot ? h('i', { class: 'sw', style: 'background:' + dot }) : null, h('span', null, name)),
+const rowBtn = ({ name, sub, v, share, fn, on, pctText, fk }) => h('button', { type: 'button', class: 'row', 'data-fk': fk || name, 'aria-pressed': on == null ? null : String(on), onclick: fn },
+  h('span', { class: 'row-n' }, name),
   h('span', { class: 'row-v' }, nf(v), pctText ? h('small', null, pctText) : null),
-  h('span', { class: 'row-b' }, h('i', { style: 'width:' + Math.max(2, Math.round(share * 100)) + '%' + (color ? ';background:' + color : '') })),
-  sub ? h('span', { class: 'row-s' }, sub) : null);
+  sub ? h('span', { class: 'row-s' }, sub) : null,
+  h('span', { class: 'row-b' }, h('i', { style: 'width:' + Math.max(1, Math.round(share * 100)) + '%' })));
 
 dash.draw('lini', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
   const rows = neg().filter((r) => hit(r, { lini: 1 })); if (!rows.length) return empty(el, NONE);
   const g = d3.rollups(rows, (v) => v.length, (r) => r.lini).sort((a, b) => b[1] - a[1]), max = g[0][1];
   el.replaceChildren(
-    h('div', { class: 'strip', role: 'img', 'aria-label': 'Komposisi lini: ' + g.map(([l, v]) => l + ' ' + pct(v, rows.length)).join(', ') }, g.map(([l, v]) => h('span', { style: 'flex:' + v + ';background:' + LC(l) + (S.f.lini && S.f.lini !== l ? ';opacity:.25' : ''), onpointermove: (ev) => T.show(ev, ['Sinar Mas ' + l, nf(v) + ' konten · ' + pct(v, rows.length)]), onpointerleave: T.hide }))),
-    h('div', { class: 'rows' }, g.map(([l, v]) => rowBtn({ name: l === 'Belum dikategorikan' ? l : 'Sinar Mas ' + l, v, share: v / max, pctText: pct(v, rows.length), color: LC(l), dot: LC(l), on: S.f.lini === l, fn: () => tog('lini', l) }))));
+    h('div', { class: 'rows' }, g.map(([l, v]) => rowBtn({ name: l === 'Belum dikategorikan' ? l : 'Sinar Mas ' + l, v, share: v / max, pctText: pct(v, rows.length), on: S.f.lini === l, fn: () => tog('lini', l) }))));
 });
 dash.draw('isu', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
@@ -289,19 +290,19 @@ dash.draw('kanal', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
   const rows = neg().filter((r) => hit(r, { saluran: 1 })); if (!rows.length) return empty(el, NONE);
   const c = d3.rollup(rows, (v) => v.length, (r) => r.saluran), max = d3.max(c.values()) || 1;
-  el.replaceChildren(h('div', { class: 'rows' }, SAL.filter((s) => c.get(s)).map((s) => rowBtn({ name: s, v: c.get(s), share: c.get(s) / max, pctText: pct(c.get(s), rows.length), color: SC(s), dot: SC(s), on: S.f.saluran === s, fn: () => tog('saluran', s) }))));
+  el.replaceChildren(h('div', { class: 'rows' }, SAL.filter((s) => c.get(s)).map((s) => rowBtn({ name: s, v: c.get(s), share: c.get(s) / max, pctText: pct(c.get(s), rows.length), on: S.f.saluran === s, fn: () => tog('saluran', s) }))));
 });
 dash.draw('sumber', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
   const g = d3.groups(neg().filter((r) => hit(r) && known(r)), (r) => r.sumber).sort((a, b) => b[1].length - a[1].length).slice(0, 7);
   if (!g.length) return empty(el, NONE);
-  el.replaceChildren(h('div', { class: 'rows' }, g.map(([n, v]) => rowBtn({ name: n, v: v.length, share: v.length / g[0][1].length, sub: v[0].saluran + ' · ' + v[0].kluster, color: SC(v[0].saluran), dot: SC(v[0].saluran), fn: () => cari(n) }))));
+  el.replaceChildren(h('div', { class: 'rows' }, g.map(([n, v]) => rowBtn({ name: n, v: v.length, share: v.length / g[0][1].length, sub: v[0].saluran + ' · ' + v[0].kluster, fn: () => cari(n) }))));
 });
 dash.draw('jangkauan', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
   const g = neg().filter((r) => hit(r) && r.views > 0).sort((a, b) => b.views - a.views).slice(0, 7);
-  if (!g.length) return empty(el, 'Belum ada angka tayangan untuk konten yang tampil.', 'eye');
-  el.replaceChildren(h('div', { class: 'rows' }, g.map((r) => rowBtn({ name: r.sumber, v: r.views, share: r.views / g[0].views, sub: cut(r.judul, 90), color: SC(r.saluran), dot: SC(r.saluran), fn: (ev) => openDrawer(r, ev.currentTarget) }))));
+  if (!g.length) return empty(el, 'Belum ada angka tayangan untuk konten yang tampil.');
+  el.replaceChildren(h('div', { class: 'rows' }, g.map((r) => rowBtn({ name: r.sumber, v: r.views, share: r.views / g[0].views, sub: cut(r.judul, 90), fk: r.id, fn: (ev) => openDrawer(r, ev.currentTarget) }))));
 });
 dash.draw('kata', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
@@ -313,8 +314,8 @@ dash.draw('kata', (el) => {
     el.replaceChildren(h('div', { class: 'rows word-list' }, top.slice(0, 20).map(([wd, v]) => rowBtn({ name: wd, v, share: v / top[0][1], pctText: 'konten', fn: () => cari(wd) }))));
     return;
   }
-  const fs = d3.scaleSqrt([top[top.length - 1][1], top[0][1]], [13, 34]);
-  el.replaceChildren(h('div', { class: 'cloud' }, top.slice().sort((a, b) => a[0].localeCompare(b[0])).map(([wd, v]) => h('button', { type: 'button', class: 'word', 'aria-label': wd + ', muncul di ' + v + ' konten', style: 'font-size:' + Math.round(fs(v)) + 'px;opacity:' + (0.6 + 0.4 * v / top[0][1]).toFixed(2), onclick: () => cari(wd), onpointermove: (ev) => T.show(ev, [wd, 'Muncul di ' + nf(v) + ' konten', 'Klik untuk mencari']), onpointerleave: T.hide }, wd))));
+  const fs = d3.scaleSqrt([top[top.length - 1][1], top[0][1]], [15, 40]);
+  el.replaceChildren(h('div', { class: 'cloud' }, top.slice().sort((a, b) => a[0].localeCompare(b[0])).map(([wd, v]) => h('button', { type: 'button', class: 'word' + (v >= top[Math.min(2, top.length - 1)][1] && fs(v) > 26 ? ' w1' : ''), 'aria-label': wd + ', muncul di ' + v + ' konten', style: 'font-size:' + Math.round(fs(v)) + 'px;font-weight:' + (v > (top[0][1] + top[top.length - 1][1]) / 2 ? 600 : 400), onclick: () => cari(wd), onpointermove: (ev) => T.show(ev, [wd, 'Muncul di ' + nf(v) + ' konten', 'Klik untuk mencari']), onpointerleave: T.hide }, wd))));
 });
 
 /* ---------- Matriks ---------- */
@@ -329,9 +330,9 @@ dash.draw('matriks', (el) => {
     h('thead', null, h('tr', null, h('th', { scope: 'col' }, h('span', { class: 'sr-only' }, 'Isu')), ls.map((l) => h('th', { scope: 'col', title: l }, AB[l])), h('th', { scope: 'col' }, 'Total'))),
     h('tbody', null, ks.map(([k, tot]) => h('tr', null, h('th', { scope: 'row', class: 'rowh' }, k), ls.map((l) => {
       const v = c.get(k).get(l) || 0, a = v ? 0.14 + 0.86 * v / max : 0, on = S.f.lini === l && S.f.kluster === k;
-      return h('td', null, h('button', { type: 'button', class: 'cell' + (v ? '' : ' zero') + (a > 0.55 ? ' hot' : ''), style: '--a:' + a.toFixed(2), disabled: !v, 'aria-pressed': v ? String(on) : null, 'aria-label': k + ', Sinar Mas ' + l + ': ' + v + ' konten',
+      return h('td', null, h('button', { type: 'button', class: 'cell' + (v ? '' : ' zero') + (a > 0.7 ? ' hot' : ''), style: '--a:' + a.toFixed(2), disabled: !v, 'aria-pressed': v ? String(on) : null, 'aria-label': k + ', Sinar Mas ' + l + ': ' + v + ' konten',
         onpointermove: (ev) => v && T.show(ev, [k, 'Sinar Mas ' + l, nf(v) + ' konten', 'Klik untuk menyaring']), onpointerleave: T.hide,
-        onclick: () => { if (!v) return; S.f.lini = on ? null : l; S.f.kluster = on ? null : k; filtersChanged(); } }, v ? nf(v) : '0'));
+        onclick: () => { if (!v) return; S.f.lini = on ? null : l; S.f.kluster = on ? null : k; filtersChanged(); } }, v ? nf(v) : ''));
     }), h('td', { class: 'tot' }, nf(tot)))))));
 });
 
@@ -339,14 +340,14 @@ dash.draw('matriks', (el) => {
 const detail = (r, inDrawer) => {
   const st = [['Tayangan', r.views], ['Suka', r.likes], ['Unggah ulang', r.reposts], ['Balasan', r.replies]].filter((s) => s[1] != null), u = safe(r.link);
   return [
-    h('div', { class: 'spot-meta' }, h('span', { class: 'badge' }, h('i', { class: 'sw', style: 'background:' + SC(r.saluran) }), r.saluran), h('span', null, waktu(r)), r.status === 'Dibuang' ? h('span', { class: 'badge muted' }, 'Dibuang') : h('span', { class: 'badge neg' }, 'Negatif')),
+    h('div', { class: 'spot-meta' }, [r.saluran, waktu(r), r.status === 'Dibuang' ? 'Dibuang' : 'Negatif'].join(' · ')),
     h('div', { class: 'spot-src' }, r.sumber),
     h(inDrawer ? 'h3' : 'p', { class: 'spot-t' }, r.judul),
     h('p', { class: 'spot-i' }, r.isu),
-    h('div', { class: 'tags' }, h('span', { class: 'badge' }, h('i', { class: 'sw', style: 'background:' + LC(r.lini) }), 'Sinar Mas ' + r.lini), h('span', { class: 'badge' }, r.kluster), h('span', { class: 'badge muted' }, 'Laporan ' + waktu({ tgl: r.lap, jam: '' }))),
+    h('div', { class: 'tags' }, ['Sinar Mas ' + r.lini, r.kluster, 'Laporan ' + waktu({ tgl: r.lap, jam: '' })].map((t) => h('span', null, t))),
     st.length ? h('div', { class: 'stats' }, st.map((s) => h('div', null, h('b', null, nf(s[1])), s[0]))) : null,
     r.catatan ? h('p', { class: 'callout' }, r.catatan) : null,
-  ].concat(u ? [h('div', { class: 'actions' }, h('a', { class: 'btn btn-primary', href: u, target: '_blank', rel: 'noopener noreferrer' }, 'Buka sumber', icon('ext')))] : []);
+  ].concat(u ? [h('div', { class: 'actions' }, h('a', { class: 'btn btn-primary', href: u, target: '_blank', rel: 'noopener noreferrer' }, 'Buka sumber'))] : []);
 };
 dash.draw('sorotan', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
@@ -358,10 +359,10 @@ dash.draw('sorotan', (el) => {
 });
 
 const wrapEl = $('.drawer-wrap'), drawer = $('.drawer'), body = $('#drawer-body');
-let lastFocus = null;
+let lastFocus = null, lastId = null;
 const focusables = () => $$('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])', drawer);
 function openDrawer(r, from) {
-  lastFocus = from || document.activeElement; S.open = r.id; T.hide();
+  lastFocus = from || document.activeElement; lastId = r.id; S.open = r.id; T.hide();
   body.replaceChildren(...detail(r, true).filter(Boolean));
   wrapEl.hidden = false; document.body.style.overflow = 'hidden';
   $('.drawer-close').focus();
@@ -371,7 +372,8 @@ function closeDrawer() {
   if (wrapEl.hidden) return;
   wrapEl.hidden = true; document.body.style.overflow = ''; S.open = null;
   dash.draw('feed');
-  if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+  const back = lastFocus && lastFocus.isConnected ? lastFocus : $('.feed tr[data-fk="' + lastId + '"]');
+  if (back) back.focus({ preventScroll: true });
 }
 
 /* ---------- Temuan ---------- */
@@ -383,8 +385,8 @@ dash.draw('brief-tgl', (el) => {
 const brief = (name, jenis) => dash.draw(name, (el) => {
   const d = dash.data('catatan'); if (d.status !== 'ok' || !ready()) { el.replaceChildren(); return; }
   const lap = lastLap(), rs = d.data.filter((b) => b.lap === lap && b.kanal === S.tab && b.jenis === jenis).sort((a, b) => a.urut - b.urut);
-  if (!rs.length) return empty(el, 'Belum ada catatan ' + jenis.toLowerCase() + ' untuk ' + S.tab.toLowerCase() + ' pada hari ini.', 'file');
-  el.replaceChildren(...rs.map((b, i) => h('article', null, h('span', { class: 'no' }, String(i + 1).padStart(2, '0')), h('h4', null, b.judul), h('p', null, b.isi))));
+  if (!rs.length) return empty(el, 'Belum ada catatan ' + jenis.toLowerCase() + ' untuk ' + S.tab.toLowerCase() + ' pada hari ini.');
+  el.replaceChildren(...rs.map((b, i) => h('article', null, h('span', { class: 'no' }, String(i + 1)), h('h4', null, b.judul), h('p', null, b.isi))));
 });
 brief('brief-a', 'Analisis'); brief('brief-r', 'Rekomendasi');
 
@@ -400,16 +402,16 @@ dash.draw('feed', (tb) => {
   if (!ready()) { tb.replaceChildren(); return; }
   const rs = feedRows(), pages = Math.max(1, Math.ceil(rs.length / PER)); if (S.page >= pages) S.page = pages - 1;
   const slice = rs.slice(S.page * PER, S.page * PER + PER);
-  if (!slice.length) { tb.replaceChildren(h('tr', { style: 'cursor:default' }, h('td', { colspan: '8' }, h('div', { class: 'empty', style: 'min-height:120px' }, icon('search'), NONE)))); return; }
-  tb.replaceChildren(...slice.map((r) => { const u = safe(r.link); return h('tr', { tabindex: '0', class: S.open === r.id ? 'on' : null, 'aria-label': r.sumber + ': ' + r.judul, onclick: (ev) => { if (!ev.target.closest('a')) openDrawer(r, ev.currentTarget); }, onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openDrawer(r, ev.currentTarget); } } },
+  if (!slice.length) { tb.replaceChildren(h('tr', { style: 'cursor:default' }, h('td', { colspan: '8' }, h('p', { class: 'empty' }, NONE)))); return; }
+  tb.replaceChildren(...slice.map((r) => { const u = safe(r.link); return h('tr', { tabindex: '0', 'data-fk': r.id, class: S.open === r.id ? 'on' : null, 'aria-label': r.sumber + ': ' + r.judul, onclick: (ev) => { if (!ev.target.closest('a')) openDrawer(r, ev.currentTarget); }, onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openDrawer(r, ev.currentTarget); } } },
     h('td', { class: 'nw num t-mut' }, waktu(r)),
-    h('td', { class: 'nw' }, h('span', { class: 'badge' }, h('i', { class: 'sw', style: 'background:' + SC(r.saluran) }), r.saluran)),
+    h('td', { class: 'nw' }, r.saluran),
     h('td', { class: 't-src' }, r.sumber),
     h('td', { class: 't-judul' }, r.judul),
     h('td', { class: 'nw t-mut' }, r.lini),
     h('td', { class: 't-mut' }, r.kluster),
-    h('td', { class: 'r num' }, r.views != null ? nf(r.views) : '–'),
-    h('td', null, u ? h('a', { class: 'link-ic', href: u, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Buka sumber ' + r.sumber, onclick: (ev) => ev.stopPropagation() }, icon('ext')) : null)); }));
+    h('td', { class: 'r num' + (r.views != null ? '' : ' nul') }, r.views != null ? nf(r.views) : '–'),
+    h('td', { class: 't-link' }, u ? h('a', { class: 'link-ic', href: u, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Buka sumber ' + r.sumber, onclick: (ev) => ev.stopPropagation() }, icon('ext')) : null)); }));
 });
 dash.draw('pager', (el) => {
   if (!ready()) { el.replaceChildren(); return; }
@@ -453,7 +455,7 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.view) { S.view = t.dataset.view; redraw(['tren']); }
   else if (t.dataset.cloud) { S.cloud = t.dataset.cloud; redraw(['kata']); }
   else if (t.dataset.sort) { const c = t.dataset.sort; S.sort = S.sort.col === c ? { col: c, dir: -S.sort.dir } : { col: c, dir: c === 'waktu' || c === 'views' ? -1 : 1 }; S.page = 0; redraw(['feed', 'pager']); }
-  else if (t.dataset.page) { S.page += +t.dataset.page; redraw(['feed', 'pager']); $('#sec-daftar').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
+  else if (t.dataset.page) { S.page += +t.dataset.page; redraw(['feed', 'pager'], true); $('#sec-daftar').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
   else if (t.classList.contains('reset')) { S.f = { lini: null, kluster: null, saluran: null, q: '' }; S.qRaw = ''; filtersChanged(); }
   else if (t.classList.contains('export-btn')) exportCSV();
   else if (t.classList.contains('share-btn')) share();
@@ -464,7 +466,7 @@ document.addEventListener('click', (e) => {
   else if (t.classList.contains('drawer-close')) closeDrawer();
 });
 let qt = null;
-document.addEventListener('input', (e) => { if (e.target.classList && e.target.classList.contains('mm-search')) { S.qRaw = e.target.value; clearTimeout(qt); qt = setTimeout(() => { S.f.q = S.qRaw.trim().toLowerCase(); filtersChanged(); }, 180); } });
+document.addEventListener('input', (e) => { if (e.target.classList && e.target.classList.contains('mm-search')) { S.qRaw = e.target.value; clearTimeout(qt); qt = setTimeout(() => { S.f.q = S.qRaw.trim().toLowerCase(); filtersChanged(true); }, 180); } });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (!wrapEl.hidden) closeDrawer(); else if (side.classList.contains('open')) { openSide(false); menuBtn.focus(); } T.hide(); }
   if (e.key === 'Tab' && !wrapEl.hidden) { const f = focusables(); if (!f.length) return; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }

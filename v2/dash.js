@@ -44,7 +44,6 @@
   }
 
   window.dash = {
-    colors: ['var(--ch-online)', 'var(--ch-threads)', 'var(--ch-x)', 'var(--ch-fb)', 'var(--ch-ig)', 'var(--ch-tt)'],
     data(id) { return store[id] || { status: 'missing', data: [] }; },
     calc(id, spec) { calcs[id] = spec; store[id] = { status: 'loading', data: [] }; },
     draw(name, fn) { if (typeof fn === 'function') draws[name] = fn; else runDraw(name); },
@@ -59,7 +58,7 @@
           .catch((e) => {
             console.error('[dash] gagal memuat ' + url, e);
             store[id] = { status: 'error', data: [] };
-            const m = document.querySelector('.mm-loaderr'); if (m) m.hidden = false;
+            const m = document.querySelector('.loaderr'); if (m) m.hidden = false;
           })
           .finally(() => { computeCalcs(); cycle(); });
       });
