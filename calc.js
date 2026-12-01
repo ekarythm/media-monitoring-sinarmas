@@ -1,7 +1,7 @@
 dash.calc('semua', {
   inputs: ['entries', 'riwayat'],
   title: 'Seluruh konten terpantau',
-  description: 'Gabungan data harian terbaru dengan riwayat alert 5 Oktober sampai 27 November 2026.',
+  description: 'Gabungan data harian terbaru dengan riwayat alert 5 Oktober sampai 1 Desember 2026.',
   fn: (entries, riwayat) => [...riwayat, ...entries],
 });
 dash.calc('catatan', {
