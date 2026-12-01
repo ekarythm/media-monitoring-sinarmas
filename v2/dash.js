@@ -51,7 +51,21 @@
     params() { return {}; }, setParams() {}, resetParams() {}, setLink() {}, refresh() {},
     _start() {
       cycle();
-      Object.entries(SOURCES).forEach(([id, url]) => {
+      // Bila Apps Script sudah dipasang, konten dibaca langsung dari spreadsheet. Bila gagal, pakai salinan statis dan beri tahu pembaca.
+      const api = (window.MM_CONFIG || {}).api;
+      const statis = (ids) => ids.forEach((id) => ambil(id, SOURCES[id]));
+      if (api) {
+        statis(['briefs', 'briefs_riwayat']);
+        fetch(api + '?aksi=data', { signal: AbortSignal.timeout(20000) })
+          .then((r) => r.json())
+          .then((d) => {
+            if (!d.ok || !Array.isArray(d.entries) || !d.entries.length) throw new Error(d.pesan || 'data kosong');
+            store.riwayat = { status: 'ok', data: [] }; store.entries = { status: 'ok', data: d.entries };
+            computeCalcs(); cycle();
+          })
+          .catch((e) => { console.error('[dash] data langsung gagal', e); const m = document.querySelector('.staleerr'); if (m) m.hidden = false; statis(['entries', 'riwayat']); });
+      } else statis(Object.keys(SOURCES));
+      function ambil(id, url) {
         fetch(url, { cache: 'no-cache' })
           .then((r) => { if (!r.ok) throw new Error(r.status + ' ' + url); return r.json(); })
           .then((json) => { store[id] = { status: 'ok', data: json }; })
@@ -61,7 +75,7 @@
             const m = document.querySelector('.loaderr'); if (m) m.hidden = false;
           })
           .finally(() => { computeCalcs(); cycle(); });
-      });
+      }
       let t = null;
       window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(cycle, 150); });
     },

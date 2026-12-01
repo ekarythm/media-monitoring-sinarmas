@@ -88,7 +88,7 @@ const sync = () => {
   const ks = keys(); if (ks.length && !ks.includes(S.key)) S.key = ks[ks.length - 1];
   const i = ks.indexOf(S.key), any = !!(S.f.lini || S.f.kluster || S.f.saluran || S.f.q);
   document.documentElement.classList.toggle('is-loading', !ok);
-  $$('.loaderr').forEach((x) => { x.hidden = !['semua', 'catatan', 'ringkasan'].some((n) => dash.data(n).status === 'error'); });
+  $$('.loaderr:not(.staleerr)').forEach((x) => { x.hidden = !['semua', 'catatan', 'ringkasan'].some((n) => dash.data(n).status === 'error'); });
   $$('.seg-b[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
   $$('.view-b').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
   $$('.cloud-b').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cloud === S.cloud)));

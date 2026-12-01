@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Input Media Monitoring Sinar Mas — Tempo Data Science</title>
+<meta name="theme-color" content="#AD120A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23AD120A'/%3E%3Cpath d='M9 10h14M16 10v13' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="input.css">
+</head>
+<body class="in">
+<header class="in-top">
+  <div class="in-bar">
+    <h1>Media Monitoring Sinar Mas</h1>
+    <a class="in-back" href="./">Dashboard</a>
+    <span class="in-akun" id="akun"></span>
+    <button type="button" class="in-back" id="keluar" hidden>Keluar</button>
+  </div>
+  <div class="seg" role="tablist" aria-label="Pekerjaan" id="tabs" hidden>
+    <button type="button" class="seg-b" role="tab" id="t-masuk" data-tab="masuk" aria-controls="masuk">Masukkan link</button>
+    <button type="button" class="seg-b" role="tab" id="t-tinjau" data-tab="tinjau" aria-controls="tinjau">Tinjau <span id="n-tinjau"></span></button>
+  </div>
+</header>
+<p class="in-pesan" id="pesan" role="status" aria-live="polite" hidden></p>
+
+<main class="in-main">
+  <section id="login">
+    <h2>Masuk untuk mulai</h2>
+    <p class="in-ket" id="login-ket">Halaman ini hanya untuk tim. Masuk dengan akun Google yang sudah diberi akses.</p>
+    <div id="gbtn"></div>
+  </section>
+
+  <section id="masuk" role="tabpanel" aria-labelledby="t-masuk" hidden>
+    <h2>Masukkan link hasil crawl</h2>
+    <label class="in-lab" for="tempel">Link</label>
+    <p class="in-ket" id="ket-tempel">Satu link per baris. Untuk Threads, Instagram, Facebook, dan unggahan yang hanya berupa gambar, tambahkan teksnya setelah link, dipisah Tab atau tanda |. Tabel dari spreadsheet juga bisa ditempel langsung bersama baris judulnya.</p>
+    <textarea id="tempel" rows="9" spellcheck="false" aria-describedby="ket-tempel"></textarea>
+    <div class="in-opsi">
+      <div><label class="in-lab" for="berkas">Atau pilih file CSV</label><input type="file" id="berkas" accept=".csv,.tsv,.txt,text/csv"></div>
+      <div><label class="in-lab" for="lap">Hari laporan</label><input type="date" id="lap" aria-describedby="ket-lap"><p class="in-ket" id="ket-lap">Kosongkan agar ditentukan dari jam unggah, dengan batas 16.00 WIB.</p></div>
+    </div>
+    <div id="pratinjau" aria-live="polite"></div>
+    <button type="button" class="btn btn-primary" id="kirim" disabled>Simpan dan analisis</button>
+    <div id="proses" aria-live="polite"></div>
+  </section>
+
+  <section id="tinjau" role="tabpanel" aria-labelledby="t-tinjau" hidden>
+    <div class="card-h"><div><h2>Tinjau hasil analisis</h2><p>Konten baru tampil di dashboard setelah Anda putuskan. Penilaian AI bisa keliru, jadi periksa sebelum menyetujui.</p></div><button type="button" class="btn" id="muat">Muat ulang</button></div>
+    <div id="lanjut"></div>
+    <div id="daftar"></div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="input.js"></script>
+</body>
+</html>

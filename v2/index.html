@@ -19,6 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#AD120A">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="input.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -59,6 +60,7 @@
       <a class="nav-a" href="#sec-metodologi"><span>Metodologi</span></a>
     </nav>
     <div class="side-foot">
+      <a class="side-input" href="input.html">Masukkan link</a>
       <div class="side-meta">
         <span class="side-meta-l">Data terakhir</span>
         <span class="side-meta-v" data-draw="updated">—</span>
@@ -96,6 +98,7 @@
     </header>
 
     <p class="loaderr" hidden>Sebagian data gagal dimuat. Muat ulang halaman.</p>
+    <p class="loaderr staleerr" hidden>Data langsung dari spreadsheet tidak tersedia. Halaman ini menampilkan salinan terakhir.</p>
 
     <main id="konten" class="content" tabindex="-1">
       <section id="sec-ringkasan" class="sec hero" aria-labelledby="h-ringkasan">
@@ -287,6 +290,7 @@
 <div class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="../vendor/d3.min.js"></script>
+<script src="config.js"></script>
 <script src="dash.js"></script>
 <script src="../calc.js"></script>
 <script src="app.js"></script>
